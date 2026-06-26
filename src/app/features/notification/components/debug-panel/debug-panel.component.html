@@ -1,0 +1,112 @@
+<section class="debug-panel" @fadeIn aria-label="Developer debug panel">
+  <header class="debug-panel__header">
+    <h3 class="debug-panel__title">
+      <span aria-hidden="true">⚡</span>
+      Signal &amp; RxJS Debug Panel
+    </h3>
+    <span class="debug-panel__badge">Live</span>
+  </header>
+
+  <div class="debug-panel__grid">
+    <div class="debug-panel__section">
+      <h4 class="debug-panel__section-title">Signal State</h4>
+      <div class="debug-panel__row">
+        <span class="debug-panel__key">notifications()</span>
+        <span class="debug-panel__value">{{ statistics().total }}</span>
+      </div>
+      <div class="debug-panel__row">
+        <span class="debug-panel__key">unreadCount()</span>
+        <span class="debug-panel__value">{{ statistics().unread }}</span>
+      </div>
+      <div class="debug-panel__row">
+        <span class="debug-panel__key">readCount()</span>
+        <span class="debug-panel__value">{{ statistics().read }}</span>
+      </div>
+      <div class="debug-panel__row">
+        <span class="debug-panel__key">highPriority()</span>
+        <span class="debug-panel__value">{{ statistics().highPriority }}</span>
+      </div>
+      <div class="debug-panel__row">
+        <span class="debug-panel__key">lastUpdateAt</span>
+        <span class="debug-panel__value">
+          @if (lastUpdateAt(); as ts) {
+            {{ ts | date:'HH:mm:ss.SSS' }}
+          } @else {
+            —
+          }
+        </span>
+      </div>
+    </div>
+
+    <div class="debug-panel__section">
+      <h4 class="debug-panel__section-title">Connection Status</h4>
+      <div class="debug-panel__row">
+        <span class="debug-panel__key">WebSocket</span>
+        <span class="debug-panel__status debug-panel__status--{{ wsStatus() }}">
+          <span class="debug-panel__dot"></span>
+          {{ wsStatus() }}
+        </span>
+      </div>
+      <div class="debug-panel__row">
+        <span class="debug-panel__key">Polling</span>
+        <span class="debug-panel__status debug-panel__status--{{ pollStatus() }}">
+          <span class="debug-panel__dot"></span>
+          {{ pollStatus() }}
+        </span>
+      </div>
+      <div class="debug-panel__row">
+        <span class="debug-panel__key">Feed active</span>
+        <span class="debug-panel__value">{{ feedActive() ? 'yes' : 'no' }}</span>
+      </div>
+      @if (latestFeedEvent(); as event) {
+        <div class="debug-panel__row">
+          <span class="debug-panel__key">Latest event</span>
+          <span class="debug-panel__value">{{ event.source }}/{{ event.action }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="debug-panel__section">
+      <h4 class="debug-panel__section-title">Computed Dependencies</h4>
+      @for (dep of signalDeps() | keyvalue; track dep.key) {
+        <div class="debug-panel__row">
+          <span class="debug-panel__key">{{ dep.key }}</span>
+          <span class="debug-panel__value">{{ dep.value }}</span>
+        </div>
+      }
+    </div>
+
+    <div class="debug-panel__section">
+      <h4 class="debug-panel__section-title">Observable Events</h4>
+      <div class="debug-panel__events" aria-live="polite">
+        @for (event of feedEvents().slice(0, 8); track $index) {
+          <div class="debug-panel__event">
+            <time>{{ event.timestamp | date:'HH:mm:ss' }}</time>
+            [{{ event.source }}] {{ event.action }} ({{ event.count }})
+          </div>
+        } @empty {
+          <p class="debug-panel__event">Waiting for events…</p>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="debug-panel__flow">
+    <h4 class="debug-panel__section-title">Observer Pattern Flow</h4>
+    <div class="debug-panel__flow-diagram" role="img" aria-label="Architecture flow diagram">
+      @for (step of flowSteps; track step.label; let i = $index) {
+        <div
+          class="debug-panel__flow-node"
+          [class.debug-panel__flow-node--active]="activeFlowStep() === i"
+          [class.debug-panel__flow-node--rxjs]="step.type === 'rxjs'"
+          [class.debug-panel__flow-node--signal]="step.type === 'signal'"
+        >
+          {{ step.label }}
+        </div>
+        @if (i < flowSteps.length - 1) {
+          <span class="debug-panel__flow-arrow" aria-hidden="true">↓</span>
+        }
+      }
+    </div>
+  </div>
+</section>

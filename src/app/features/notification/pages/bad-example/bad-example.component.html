@@ -1,0 +1,88 @@
+<div class="example-page">
+  <span class="example-page__badge example-page__badge--bad">Anti-Pattern</span>
+  <h1 class="example-page__title">Bad Example — What Not To Do</h1>
+  <p class="example-page__intro">
+    This page intentionally demonstrates common mistakes: duplicated state, manual subscriptions,
+    setInterval, BehaviorSubject as component state, direct mutations, and memory leaks.
+    Compare with the Good Example page to see the clean architecture.
+  </p>
+
+  <section class="example-page__demo" aria-label="Bad example demo">
+    <header class="example-page__demo-header">
+      <h2 class="example-page__demo-title">Monolithic Component ({{ totalCount }} notifications)</h2>
+    </header>
+    <div class="example-page__demo-body">
+      <div class="example-page__toolbar">
+        <button type="button" class="example-page__btn" (click)="addNotification()">Add</button>
+        <button type="button" class="example-page__btn" (click)="markAllRead()">Mark All Read</button>
+        <button type="button" class="example-page__btn" (click)="clear()">Clear</button>
+      </div>
+
+      <div class="example-page__stats">
+        <div class="example-page__stat">
+          <p class="example-page__stat-value">{{ unreadCount }}</p>
+          <p class="example-page__stat-label">Unread (manually calculated)</p>
+        </div>
+        <div class="example-page__stat">
+          <p class="example-page__stat-value">{{ totalCount }}</p>
+          <p class="example-page__stat-label">Total (duplicated state)</p>
+        </div>
+        <div class="example-page__stat">
+          <p class="example-page__stat-value">{{ notifications.length }}</p>
+          <p class="example-page__stat-label">Array length (third copy)</p>
+        </div>
+      </div>
+
+      <div class="example-page__list">
+        @for (n of notifications; track n.id) {
+          <div class="example-page__item" [style.opacity]="n.read ? '0.5' : '1'">
+            {{ n.title }} — {{ n.message }}
+          </div>
+        } @empty {
+          <p class="example-page__item">No notifications (yet)</p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <h2>Why Each Approach Is Wrong</h2>
+  <div class="example-page__issues">
+    <article class="example-page__issue">
+      <h3 class="example-page__issue-title">Multiple Sources of Truth</h3>
+      <p class="example-page__issue-desc">
+        State lives in BehaviorSubject, component properties, and a raw array — they can drift out of sync.
+      </p>
+      <pre class="example-page__code">notifications[] + notifications$ + unreadCount + totalCount</pre>
+    </article>
+
+    <article class="example-page__issue">
+      <h3 class="example-page__issue-title">Manual Subscriptions &amp; Memory Leaks</h3>
+      <p class="example-page__issue-desc">
+        The interval subscription is never stored or unsubscribed. setInterval runs alongside RxJS timers.
+      </p>
+      <pre class="example-page__code">interval(6000).subscribe(...) // leaked subscription</pre>
+    </article>
+
+    <article class="example-page__issue">
+      <h3 class="example-page__issue-title">Direct State Mutation</h3>
+      <p class="example-page__issue-desc">
+        Objects are mutated in place with .push() and property assignment, breaking change detection and immutability.
+      </p>
+      <pre class="example-page__code">current.push(n); items[0].read = true;</pre>
+    </article>
+
+    <article class="example-page__issue">
+      <h3 class="example-page__issue-title">Race Conditions</h3>
+      <p class="example-page__issue-desc">
+        Two independent timers modify the same array without coordination, causing unpredictable UI state.
+      </p>
+    </article>
+
+    <article class="example-page__issue">
+      <h3 class="example-page__issue-title">BehaviorSubject as Component State</h3>
+      <p class="example-page__issue-desc">
+        RxJS subjects belong in services for async streams, not as local component state stores.
+      </p>
+    </article>
+  </div>
+</div>

@@ -1,0 +1,39 @@
+<div
+  class="notification-card"
+  [class.notification-card--unread]="!notification().read"
+  [class.notification-card--success]="notification().type === 'success'"
+  [class.notification-card--info]="notification().type === 'info'"
+  [class.notification-card--warning]="notification().type === 'warning'"
+  [class.notification-card--error]="notification().type === 'error'"
+  [@cardSlide]
+  (click)="onClick()"
+  (keydown.enter)="onClick()"
+  tabindex="0"
+  [attr.aria-label]="notification().title + '. ' + notification().message"
+>
+  @if (!notification().read) {
+    <span class="notification-card__unread-dot" aria-hidden="true"></span>
+  }
+  <div class="notification-card__icon" aria-hidden="true">
+    {{ iconFor(notification().type) }}
+  </div>
+  <div class="notification-card__body">
+    <div class="notification-card__header">
+      <h4 class="notification-card__title">{{ notification().title }}</h4>
+    </div>
+    @if (!compact()) {
+      <p class="notification-card__message">{{ notification().message }}</p>
+    }
+    <div class="notification-card__meta">
+      <time class="notification-card__time" [attr.datetime]="notification().createdAt.toISOString()">
+        {{ notification().createdAt | timeAgo }}
+      </time>
+      <span
+        class="notification-card__priority"
+        [class.notification-card__priority--high]="notification().priority === 'high'"
+      >
+        {{ notification().priority }}
+      </span>
+    </div>
+  </div>
+</div>

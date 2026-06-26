@@ -1,0 +1,73 @@
+<div class="example-page">
+  <span class="example-page__badge example-page__badge--good">Best Practice</span>
+  <h1 class="example-page__title">Good Example — Clean Architecture</h1>
+  <p class="example-page__intro">
+    This page demonstrates the recommended approach: a Signal-based store as the single source of truth,
+    RxJS isolated in feed services, tiny OnPush components with zero subscriptions, and computed derived state.
+  </p>
+
+  <section class="example-page__demo" aria-label="Good example demo">
+    <header class="example-page__demo-header">
+      <h2 class="example-page__demo-title">Focused Component ({{ statistics().total }} notifications)</h2>
+    </header>
+    <div class="example-page__demo-body">
+      <div class="example-page__toolbar">
+        <button type="button" class="example-page__btn" (click)="generate()">Generate</button>
+        <button type="button" class="example-page__btn" (click)="markAllRead()">Mark All Read</button>
+        <button type="button" class="example-page__btn" (click)="clear()">Clear</button>
+      </div>
+
+      <div class="example-page__stats">
+        <app-statistics-card label="Unread" [value]="statistics().unread" icon="🔔" variant="unread" />
+        <app-statistics-card label="Read" [value]="statistics().read" icon="✓" variant="read" />
+        <app-statistics-card label="Total" [value]="statistics().total" icon="📊" variant="total" />
+      </div>
+
+      <div class="example-page__list">
+        @for (n of recentNotifications(); track n.id) {
+          <app-notification-card [notification]="n" (cardClick)="onCardClick($event)" />
+        } @empty {
+          <p class="example-page__item">No notifications yet — visit the Dashboard to start the feed</p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <h2>Why This Approach Is Correct</h2>
+  <div class="example-page__benefits">
+    <article class="example-page__benefit">
+      <h3 class="example-page__benefit-title">Single Source of Truth</h3>
+      <p class="example-page__benefit-desc">
+        NotificationStore holds all state as Signals. Components read computed values — no duplication.
+      </p>
+    </article>
+
+    <article class="example-page__benefit">
+      <h3 class="example-page__benefit-title">RxJS Only for Async Streams</h3>
+      <p class="example-page__benefit-desc">
+        WebSocket and polling live in dedicated services. NotificationFeedService bridges streams into the store.
+      </p>
+    </article>
+
+    <article class="example-page__benefit">
+      <h3 class="example-page__benefit-title">Zero Subscriptions in Components</h3>
+      <p class="example-page__benefit-desc">
+        Components use OnPush + signal reads. takeUntilDestroyed handles cleanup in services automatically.
+      </p>
+    </article>
+
+    <article class="example-page__benefit">
+      <h3 class="example-page__benefit-title">Immutable Updates</h3>
+      <p class="example-page__benefit-desc">
+        Store methods use signal.update() with spread operators — predictable, debuggable state transitions.
+      </p>
+    </article>
+
+    <article class="example-page__benefit">
+      <h3 class="example-page__benefit-title">Tiny, Focused Components</h3>
+      <p class="example-page__benefit-desc">
+        Each component has one job. This page is ~30 lines of TypeScript with no lifecycle hooks.
+      </p>
+    </article>
+  </div>
+</div>

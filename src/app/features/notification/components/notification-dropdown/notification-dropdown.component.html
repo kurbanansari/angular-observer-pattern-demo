@@ -1,0 +1,32 @@
+<div class="dropdown" @dropdown>
+  <header class="dropdown__header">
+    <h3 class="dropdown__title">Notifications</h3>
+    <div class="dropdown__actions">
+      @if (unreadCount() > 0) {
+        <button type="button" class="dropdown__action-btn" (click)="markAllRead()">
+          Mark all read
+        </button>
+      }
+    </div>
+  </header>
+
+  <div class="dropdown__list" role="list" [@listAnimation]="recentNotifications().length">
+    @if (recentNotifications().length === 0) {
+      <p class="dropdown__empty">No notifications yet</p>
+    } @else {
+      @for (notification of recentNotifications(); track notification.id) {
+        <app-notification-card
+          [notification]="notification"
+          [compact]="true"
+          (cardClick)="onCardClick($event)"
+        />
+      }
+    }
+  </div>
+
+  <footer class="dropdown__footer">
+    <a routerLink="/dashboard" class="dropdown__footer-link" (click)="close()">
+      View all notifications
+    </a>
+  </footer>
+</div>

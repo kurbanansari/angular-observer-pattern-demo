@@ -1,0 +1,13 @@
+<article
+  class="statistics-card"
+  [class]="'statistics-card--' + variant()"
+  [@counterAnimation]="value()"
+  [attr.aria-label]="label() + ': ' + value()"
+>
+  <span class="statistics-card__icon" aria-hidden="true">{{ icon() }}</span>
+  <p class="statistics-card__label">{{ label() }}</p>
+  <p class="statistics-card__value">{{ value() }}</p>
+  @if (trend()) {
+    <p class="statistics-card__trend">{{ trend() }}</p>
+  }
+</article>

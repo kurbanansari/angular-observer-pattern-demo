@@ -1,0 +1,33 @@
+<nav class="top-nav" aria-label="Main navigation">
+  <a routerLink="/dashboard" class="top-nav__brand">
+    <span class="top-nav__logo" aria-hidden="true">O</span>
+    <div>
+      <p class="top-nav__title">Observer Dashboard</p>
+      <p class="top-nav__subtitle">Signals + RxJS Demo</p>
+    </div>
+  </a>
+
+  <div class="top-nav__nav">
+    <a routerLink="/dashboard" routerLinkActive="top-nav__link--active" class="top-nav__link">
+      Dashboard
+    </a>
+    <a routerLink="/good-example" routerLinkActive="top-nav__link--active" class="top-nav__link">
+      Good Example
+    </a>
+    <a routerLink="/bad-example" routerLinkActive="top-nav__link--active" class="top-nav__link">
+      Bad Example
+    </a>
+  </div>
+
+  <div class="top-nav__actions">
+    <button
+      type="button"
+      class="top-nav__theme-btn"
+      (click)="toggleTheme()"
+      [attr.aria-label]="'Switch to ' + (currentTheme() === 'light' ? 'dark' : 'light') + ' mode'"
+    >
+      {{ currentTheme() === 'light' ? '🌙' : '☀️' }}
+    </button>
+    <app-notification-bell />
+  </div>
+</nav>
